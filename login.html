@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - KineticArmor</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="login.css">
+</head>
+<body>
+    <div class="login-wrapper">
+        <div class="login-container">
+            <!-- Branding -->
+            <div class="brand">
+                <i class="fa-solid fa-dumbbell"></i>
+                <h1>KineticArmor</h1>
+            </div>
+            
+            <div class="login-card">
+                <h2>Welcome Back</h2>
+                <p class="subtitle">Choose a login option to continue to your fitness portal</p>
+
+                <!-- Status Toast -->
+                <div id="toast" class="toast hidden"></div>
+
+                <!-- Google OAuth Option -->
+                <button id="google-login-btn" class="login-btn google-btn">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg" alt="Google Logo">
+                    <span>Continue with Google</span>
+                </button>
+
+                <div class="divider">
+                    <span>or</span>
+                </div>
+
+                <!-- Phone Login Panel -->
+                <div class="phone-login-panel">
+                    <!-- Phase 1: Enter Phone Number -->
+                    <form id="phone-number-form" class="auth-form active">
+                        <label for="phone-input">Phone Number</label>
+                        <div class="phone-input-wrapper">
+                            <span class="country-code">+91</span>
+                            <input type="tel" id="phone-input" placeholder="9876543210" pattern="[6-9][0-9]{9}" required>
+                        </div>
+                        <button type="submit" class="login-btn primary-btn">Send OTP</button>
+                    </form>
+
+                    <!-- Phase 2: Enter OTP (Hidden by default) -->
+                    <form id="otp-form" class="auth-form">
+                        <label for="otp-input">Enter 4-Digit OTP</label>
+                        <div class="otp-input-wrapper">
+                            <input type="text" id="otp-input" placeholder="••••" maxlength="4" required>
+                        </div>
+                        <div class="otp-timer-info">
+                            <span id="timer-text">Resend code in <strong id="countdown">60</strong>s</span>
+                            <button type="button" id="resend-otp-btn" class="text-link-btn disabled" disabled>Resend OTP</button>
+                        </div>
+                        <div class="otp-actions">
+                            <button type="button" id="back-to-phone-btn" class="login-btn secondary-btn">Back</button>
+                            <button type="submit" class="login-btn primary-btn">Verify & Sign In</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="divider">
+                    <span>or</span>
+                </div>
+
+                <!-- Guest Option -->
+                <button id="guest-login-btn" class="login-btn guest-btn">
+                    <i class="fa-solid fa-user-ninja"></i>
+                    <span>Continue as Guest</span>
+                </button>
+            </div>
+            
+            <p class="terms-text">By continuing, you agree to KineticArmor's Terms of Service and Privacy Policy.</p>
+        </div>
+    </div>
+
+    <!-- Script for simulated Auth state -->
+    <script>
+        // Check redirect query param
+        const urlParams = new URLSearchParams(window.location.search);
+        const redirectUrl = urlParams.get('redirect') || '/';
+
+        // Elements
+        const toast = document.getElementById('toast');
+        const googleBtn = document.getElementById('google-login-btn');
+        const guestBtn = document.getElementById('guest-login-btn');
+        const phoneForm = document.getElementById('phone-number-form');
+        const otpForm = document.getElementById('otp-form');
+        const phoneInput = document.getElementById('phone-input');
+        const otpInput = document.getElementById('otp-input');
+        const backToPhoneBtn = document.getElementById('back-to-phone-btn');
+        const resendOtpBtn = document.getElementById('resend-otp-btn');
+        const countdownEl = document.getElementById('countdown');
+        const timerText = document.getElementById('timer-text');
+
+        let generatedOtp = '';
+        let countdownTimer;
+        let activePhoneNumber = '';
+
+        // Toast helper
+        function showToast(message, type = 'info') {
+            toast.innerText = message;
+            toast.className = `toast ${type}`;
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 6000);
+        }
+
+        // Google Sign-In Simulation
+        googleBtn.addEventListener('click', () => {
+            showToast('Opening Google Sign-In...', 'info');
+            googleBtn.disabled = true;
+
+            // Simulate popup auth window
+            const width = 500;
+            const height = 600;
+            const left = (screen.width / 2) - (width / 2);
+            const top = (screen.height / 2) - (height / 2);
+            
+            const popup = window.open('', 'Google Sign In', `width=${width},height=${height},top=${top},left=${left}`);
+            popup.document.write(`
+                <html>
+                <head>
+                    <title>Sign in with Google</title>
+                    <style>
+                        body { font-family: 'Outfit', Arial, sans-serif; background: #121214; color: #fff; text-align: center; padding-top: 50px; }
+                        .logo { margin-bottom: 30px; }
+                        .spinner { width: 40px; height: 40px; border: 4px solid rgba(255,255,255,0.1); border-top-color: #ff4d24; border-radius: 50%; display: inline-block; animation: spin 1s infinite linear; }
+                        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+                    </style>
+                </head>
+                <body>
+                    <div class="logo">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg" width="60" alt="Google">
+                    </div>
+                    <h2>Connecting to KineticArmor</h2>
+                    <p style="color: #999;">Sign in as <strong>shantanupathak811@gmail.com</strong></p>
+                    <br><br><br>
+                    <div class="spinner"></div>
+                    <script>
+                        setTimeout(() => {
+                            window.opener.postMessage({ type: 'GOOGLE_AUTH_SUCCESS', user: { name: 'Kanhaiya Pathak', email: 'shantanupathak811@gmail.com' } }, '*');
+                            window.close();
+                        }, 1800);
+                    <\/script>
+                </body>
+                </html>
+            `);
+        });
+
+        // Listen for Google Auth message
+        window.addEventListener('message', (event) => {
+            if (event.data && event.data.type === 'GOOGLE_AUTH_SUCCESS') {
+                const user = event.data.user;
+                localStorage.setItem('gym_user', JSON.stringify({
+                    name: user.name,
+                    email: user.email,
+                    type: 'google'
+                }));
+                showToast(`Logged in successfully as ${user.name}!`, 'success');
+                setTimeout(() => {
+                    window.location.href = redirectUrl;
+                }, 1000);
+            }
+        });
+
+        // Continue as Guest Simulation
+        guestBtn.addEventListener('click', () => {
+            localStorage.setItem('gym_user', JSON.stringify({
+                name: 'Guest User',
+                email: 'guest@kineticarmor.com',
+                type: 'guest'
+            }));
+            showToast('Logged in as Guest!', 'success');
+            setTimeout(() => {
+                window.location.href = redirectUrl;
+            }, 800);
+        });
+
+        // Phone Login OTP flow
+        phoneForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            activePhoneNumber = phoneInput.value;
+            
+            // Generate a random 4-digit mock OTP
+            generatedOtp = Math.floor(1000 + Math.random() * 9000).toString();
+            
+            // Inform the user of their simulated OTP code
+            showToast(`SMS sent to +91 ${activePhoneNumber}! Simulated OTP code is: ${generatedOtp}`, 'success');
+            
+            // Switch UI Panel
+            phoneForm.classList.remove('active');
+            otpForm.classList.add('active');
+            otpInput.focus();
+
+            startTimer();
+        });
+
+        // Back to Phone Form
+        backToPhoneBtn.addEventListener('click', () => {
+            clearInterval(countdownTimer);
+            otpForm.classList.remove('active');
+            phoneForm.classList.add('active');
+            otpInput.value = '';
+        });
+
+        // OTP Timer function
+        function startTimer() {
+            let duration = 60;
+            resendOtpBtn.classList.add('disabled');
+            resendOtpBtn.disabled = true;
+            timerText.style.display = 'block';
+            countdownEl.innerText = duration;
+
+            clearInterval(countdownTimer);
+            countdownTimer = setInterval(() => {
+                duration--;
+                countdownEl.innerText = duration;
+
+                if (duration <= 0) {
+                    clearInterval(countdownTimer);
+                    timerText.style.display = 'none';
+                    resendOtpBtn.classList.remove('disabled');
+                    resendOtpBtn.disabled = false;
+                }
+            }, 1000);
+        }
+
+        // Resend OTP
+        resendOtpBtn.addEventListener('click', () => {
+            generatedOtp = Math.floor(1000 + Math.random() * 9000).toString();
+            showToast(`Simulated Resent OTP code: ${generatedOtp}`, 'success');
+            otpInput.value = '';
+            otpInput.focus();
+            startTimer();
+        });
+
+        // OTP verification
+        otpForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const userOtp = otpInput.value;
+
+            if (userOtp === generatedOtp) {
+                localStorage.setItem('gym_user', JSON.stringify({
+                    name: `User +91${activePhoneNumber}`,
+                    email: '',
+                    phone: activePhoneNumber,
+                    type: 'phone'
+                }));
+                showToast('OTP verified successfully!', 'success');
+                clearInterval(countdownTimer);
+                setTimeout(() => {
+                    window.location.href = redirectUrl;
+                }, 1000);
+            } else {
+                showToast('Invalid OTP code. Please try again.', 'error');
+                otpInput.value = '';
+                otpInput.focus();
+            }
+        });
+    </script>
+</body>
+</html>

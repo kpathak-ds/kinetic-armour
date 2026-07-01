@@ -1,0 +1,9 @@
+# Dependencies
+node_modules/
+
+# Local databases & configurations
+database.sqlite
+.env
+
+# System files
+.DS_Store

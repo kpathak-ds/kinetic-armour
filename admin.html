@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gym Admin Dashboard</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="brand">
+                <i class="fa-solid fa-dumbbell"></i>
+                <h2>KineticArmor</h2>
+            </div>
+            <nav class="nav-menu">
+                <button class="nav-btn active" data-tab="dashboard">
+                    <i class="fa-solid fa-chart-line"></i> Dashboard
+                </button>
+                <button class="nav-btn" data-tab="members">
+                    <i class="fa-solid fa-users"></i> Members
+                </button>
+                <button class="nav-btn" data-tab="messages">
+                    <i class="fa-solid fa-envelope"></i> Messages
+                </button>
+            </nav>
+            <div class="sidebar-footer">
+                <a href="/" class="back-home-btn">
+                    <i class="fa-solid fa-arrow-left-long"></i> Back to Website
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-header">
+                <h1>Admin Control Panel</h1>
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="dashboard-search" placeholder="Search everywhere...">
+                </div>
+            </header>
+
+            <!-- Stats Grid -->
+            <section class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon members-icon">
+                        <i class="fa-solid fa-user-plus"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-label">Total Members</span>
+                        <h3 id="stat-members-count">0</h3>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon revenue-icon">
+                        <i class="fa-solid fa-indian-rupee-sign"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-label">Total Revenue</span>
+                        <h3 id="stat-revenue">₹0</h3>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon messages-icon">
+                        <i class="fa-solid fa-comments"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-label">Contact Messages</span>
+                        <h3 id="stat-messages-count">0</h3>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Dashboard Content Areas -->
+            <section class="content-body">
+                <!-- Overview / Dashboard Tab -->
+                <div class="tab-content active" id="tab-dashboard">
+                    <div class="card-header">
+                        <h2>Recent Activity</h2>
+                        <p>Quick snapshot of latest registrations and requests.</p>
+                    </div>
+                    <div class="dashboard-overview-grid">
+                        <div class="recent-box">
+                            <h3>Latest Registrations</h3>
+                            <div class="list-wrapper" id="recent-registrations-list">
+                                <!-- Dynamic entries -->
+                                <p class="empty-state">No recent registrations.</p>
+                            </div>
+                        </div>
+                        <div class="recent-box">
+                            <h3>Latest Messages</h3>
+                            <div class="list-wrapper" id="recent-messages-list">
+                                <!-- Dynamic entries -->
+                                <p class="empty-state">No recent messages.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Members Tab -->
+                <div class="tab-content" id="tab-members">
+                    <div class="card-header">
+                        <div class="header-align">
+                            <div>
+                                <h2>Registered Members</h2>
+                                <p>Manage active fitness club subscriptions.</p>
+                            </div>
+                            <button id="export-members" class="action-btn"><i class="fa-solid fa-download"></i> Export Data</button>
+                        </div>
+                    </div>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Username</th>
+                                    <th>Email</th>
+                                    <th>Details (Age/Ht/Wt)</th>
+                                    <th>Gender</th>
+                                    <th>Payment ID</th>
+                                    <th>Joined Date</th>
+                                </tr>
+                            </thead>
+                            <tbody id="members-table-body">
+                                <tr>
+                                    <td colspan="7" class="text-center">Loading members database...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Messages Tab -->
+                <div class="tab-content" id="tab-messages">
+                    <div class="card-header">
+                        <h2>Client Messages</h2>
+                        <p>Review contact forms and inquiries submitted by visitors.</p>
+                    </div>
+                    <div class="messages-grid" id="messages-grid-container">
+                        <!-- Message cards will be loaded here -->
+                        <p class="empty-state">No messages to display.</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Script to fetch and render data -->
+    <script>
+        let fullData = { members: [], messages: [] };
+
+        // Fetch Data from Server
+        function loadDashboardData() {
+            fetch('/api/admin/data')
+                .then(res => res.json())
+                .then(response => {
+                    if (response.success) {
+                        fullData = response.data;
+                        renderDashboard(fullData);
+                    } else {
+                        console.error('API reported failure:', response.message);
+                    }
+                })
+                .catch(err => {
+                    console.error('Error fetching admin data:', err);
+                });
+        }
+
+        // Render Dashboard views
+        function renderDashboard(data) {
+            const members = data.members;
+            const messages = data.messages;
+
+            // 1. Render Stats
+            document.getElementById('stat-members-count').innerText = members.length;
+            
+            // Each member registration costs 850 INR (85000 paise in checkout options)
+            const revenue = members.length * 850;
+            document.getElementById('stat-revenue').innerText = '₹' + revenue.toLocaleString('en-IN');
+            
+            document.getElementById('stat-messages-count').innerText = messages.length;
+
+            // 2. Render Recent lists in Overview Tab
+            renderRecentLists(members, messages);
+
+            // 3. Render Full Members Table
+            renderMembersTable(members);
+
+            // 4. Render Messages Grid
+            renderMessagesGrid(messages);
+        }
+
+        function renderRecentLists(members, messages) {
+            const membersList = document.getElementById('recent-registrations-list');
+            const messagesList = document.getElementById('recent-messages-list');
+
+            // Render members (max 5)
+            if (members.length === 0) {
+                membersList.innerHTML = '<p class="empty-state">No members registered yet.</p>';
+            } else {
+                membersList.innerHTML = members.slice(0, 5).map(m => `
+                    <div class="recent-item">
+                        <div class="item-avatar">
+                            <i class="fa-solid fa-user"></i>
+                        </div>
+                        <div class="item-details">
+                            <h4>${escapeHTML(m.username)}</h4>
+                            <p>${escapeHTML(m.email)} • Joined ${formatDate(m.created_at)}</p>
+                        </div>
+                        <div class="item-badge">
+                            ${m.payment_id ? '<span class="status-badge paid">Paid</span>' : '<span class="status-badge unpaid">Unpaid</span>'}
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            // Render messages (max 5)
+            if (messages.length === 0) {
+                messagesList.innerHTML = '<p class="empty-state">No messages received yet.</p>';
+            } else {
+                messagesList.innerHTML = messages.slice(0, 5).map(msg => `
+                    <div class="recent-item">
+                        <div class="item-avatar msg">
+                            <i class="fa-solid fa-envelope"></i>
+                        </div>
+                        <div class="item-details">
+                            <h4>${escapeHTML(msg.name)}</h4>
+                            <p class="truncate-text">"${escapeHTML(msg.message)}"</p>
+                        </div>
+                        <span class="item-date">${formatDate(msg.created_at)}</span>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function renderMembersTable(members) {
+            const tableBody = document.getElementById('members-table-body');
+            
+            if (members.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="7" class="text-center">No registered members found.</td></tr>';
+                return;
+            }
+
+            tableBody.innerHTML = members.map(m => `
+                <tr>
+                    <td><strong>#${m.id}</strong></td>
+                    <td class="user-cell">
+                        <div class="table-avatar">${m.username.charAt(0).toUpperCase()}</div>
+                        <span>${escapeHTML(m.username)}</span>
+                    </td>
+                    <td>${escapeHTML(m.email)}</td>
+                    <td>
+                        <span class="detail-tag">Age: ${m.age}</span>
+                        <span class="detail-tag">Ht: ${m.height}cm</span>
+                        <span class="detail-tag">Wt: ${m.weight}kg</span>
+                    </td>
+                    <td class="capitalize">${escapeHTML(m.gender)}</td>
+                    <td>
+                        <code class="payment-code">${escapeHTML(m.payment_id || 'N/A')}</code>
+                    </td>
+                    <td>${formatDate(m.created_at)}</td>
+                </tr>
+            `).join('');
+        }
+
+        function renderMessagesGrid(messages) {
+            const container = document.getElementById('messages-grid-container');
+
+            if (messages.length === 0) {
+                container.innerHTML = '<p class="empty-state">No contact messages found.</p>';
+                return;
+            }
+
+            container.innerHTML = messages.map(msg => `
+                <div class="message-card">
+                    <div class="msg-header">
+                        <div class="msg-avatar">${msg.name.charAt(0).toUpperCase()}</div>
+                        <div class="msg-sender-info">
+                            <h4>${escapeHTML(msg.name)}</h4>
+                            <p>${escapeHTML(msg.email)} • ${escapeHTML(msg.mobile)}</p>
+                        </div>
+                    </div>
+                    <div class="msg-body">
+                        <p>${escapeHTML(msg.message)}</p>
+                    </div>
+                    <div class="msg-footer">
+                        <span class="msg-time"><i class="fa-regular fa-clock"></i> ${formatDate(msg.created_at)}</span>
+                        <a href="mailto:${msg.email}?subject=KineticArmor Gym Response" class="reply-btn">
+                            <i class="fa-solid fa-reply"></i> Reply
+                        </a>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Search functionality
+        document.getElementById('dashboard-search').addEventListener('input', function(e) {
+            const query = e.target.value.toLowerCase().trim();
+
+            if (!query) {
+                renderDashboard(fullData);
+                return;
+            }
+
+            // Filter members
+            const filteredMembers = fullData.members.filter(m => 
+                m.username.toLowerCase().includes(query) ||
+                m.email.toLowerCase().includes(query) ||
+                (m.payment_id && m.payment_id.toLowerCase().includes(query)) ||
+                m.gender.toLowerCase().includes(query)
+            );
+
+            // Filter messages
+            const filteredMessages = fullData.messages.filter(msg => 
+                msg.name.toLowerCase().includes(query) ||
+                msg.email.toLowerCase().includes(query) ||
+                msg.mobile.toLowerCase().includes(query) ||
+                msg.message.toLowerCase().includes(query)
+            );
+
+            renderDashboard({ members: filteredMembers, messages: filteredMessages });
+        });
+
+        // Tab Switching
+        const navBtns = document.querySelectorAll('.nav-btn');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        navBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Remove active classes
+                navBtns.forEach(b => b.classList.remove('active'));
+                tabContents.forEach(tc => tc.classList.remove('active'));
+
+                // Add active classes
+                btn.classList.add('active');
+                const targetTab = btn.getAttribute('data-tab');
+                document.getElementById(`tab-${targetTab}`).classList.add('active');
+            });
+        });
+
+        // Export data to JSON file function
+        document.getElementById('export-members').addEventListener('click', () => {
+            if (fullData.members.length === 0) {
+                alert('No members to export.');
+                return;
+            }
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(fullData.members, null, 2));
+            const downloadAnchor = document.createElement('a');
+            downloadAnchor.setAttribute("href", dataStr);
+            downloadAnchor.setAttribute("download", "gym_members_export.json");
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
+        });
+
+        // Helper Utilities
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-IN', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function escapeHTML(str) {
+            if (!str) return '';
+            return str.replace(/[&<>'"]/g, 
+                tag => ({
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    "'": '&#39;',
+                    '"': '&quot;'
+                }[tag] || tag)
+            );
+        }
+
+        // Initialize dashboard data
+        loadDashboardData();
+    </script>
+</body>
+</html>
