@@ -2,17 +2,17 @@
   "name": "gym-fitness-website",
   "version": "1.0.0",
   "description": "Gym fitness website with Node.js & SQLite backend",
-  "main": "server.js",
+  "main": "api/index.js",
   "scripts": {
-    "start": "node server.js",
-    "dev": "node --watch server.js"
+    "start": "node api/index.js",
+    "dev": "node --watch api/index.js"
   },
   "engines": {
     "node": "22.x"
   },
   "dependencies": {
     "dotenv": "^17.4.2",
-    "express": "^4.21.2",
+    "express": "^4.22.2",
     "nodemailer": "^9.0.3"
   }
 }

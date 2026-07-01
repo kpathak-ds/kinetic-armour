@@ -7,10 +7,10 @@ const path = require('path');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Initialize Database (Use /tmp on Vercel read-only filesystem)
+// Initialize Database (Use /tmp on Vercel read-only filesystem, parent dir locally)
 const dbPath = process.env.VERCEL
   ? path.join('/tmp', 'database.sqlite')
-  : path.join(__dirname, 'database.sqlite');
+  : path.join(__dirname, '..', 'database.sqlite');
 const db = new DatabaseSync(dbPath);
 
 // Create tables if they don't exist
@@ -54,13 +54,15 @@ const transporter = nodemailer.createTransport({
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Serve static assets from project root
-app.use(express.static(__dirname));
-
-// Route to serve index.html by default
-app.get('/', (req, res) => {
-  res.sendFile(path.join(__dirname, 'index.html'));
-});
+// Serve static assets from parent folder when running locally
+if (!process.env.VERCEL) {
+  app.use(express.static(path.join(__dirname, '..')));
+  
+  // Route to serve index.html by default locally
+  app.get('/', (req, res) => {
+    res.sendFile(path.join(__dirname, '..', 'index.html'));
+  });
+}
 
 // API - Register Membership (Join Form)
 app.post('/api/join', (req, res) => {
