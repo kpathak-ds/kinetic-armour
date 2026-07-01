@@ -54,15 +54,13 @@ const transporter = nodemailer.createTransport({
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Serve static assets from parent folder when running locally
-if (!process.env.VERCEL) {
-  app.use(express.static(path.join(__dirname, '..')));
-  
-  // Route to serve index.html by default locally
-  app.get('/', (req, res) => {
-    res.sendFile(path.join(__dirname, '..', 'index.html'));
-  });
-}
+// Serve static assets from parent folder
+app.use(express.static(path.join(__dirname, '..')));
+
+// Route to serve index.html by default
+app.get('/', (req, res) => {
+  res.sendFile(path.join(__dirname, '..', 'index.html'));
+});
 
 // API - Register Membership (Join Form)
 app.post('/api/join', (req, res) => {
