@@ -7,8 +7,10 @@ const path = require('path');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Initialize Database
-const dbPath = path.join(__dirname, 'database.sqlite');
+// Initialize Database (Use /tmp on Vercel read-only filesystem)
+const dbPath = process.env.VERCEL
+  ? path.join('/tmp', 'database.sqlite')
+  : path.join(__dirname, 'database.sqlite');
 const db = new DatabaseSync(dbPath);
 
 // Create tables if they don't exist
@@ -185,7 +187,12 @@ function sendEmailNotification(name, email, mobile, message) {
   });
 }
 
-// Start Server
-app.listen(PORT, () => {
-  console.log(`Server is running at http://localhost:${PORT}`);
-});
+// Start Server (Only listen locally, bypass in Vercel Serverless environment)
+if (!process.env.VERCEL) {
+  app.listen(PORT, () => {
+    console.log(`Server is running at http://localhost:${PORT}`);
+  });
+}
+
+// Export the Express app for Vercel Serverless runtime
+module.exports = app;
