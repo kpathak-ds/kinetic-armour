@@ -17,7 +17,7 @@ This repository contains the source code for a gym website, implemented as a sin
 
 ### Installation
 To run the gym website locally as a single page application, follow these steps:
-- Clone this repository: git clone `https://github.com/mian-ali/GymWebsite.git`
+- Clone this repository: git clone (https://kinetic-armour.vercel.app/)
 - Navigate to the project directory: cd GymWebsite
 - Open the index.html file in your web browser.
 
@@ -41,11 +41,7 @@ Feel free to customize the code and design to align with your gym's unique ident
 
 If you find any issues with the website or have suggestions for improvement, please feel free to submit a pull request or open an issue in this repository. Your contributions are welcome!
 
-### License
-
-This gym website is available under the [MIT License](https://github.com/mian-ali/GymWebsite/blob/main/LICENCE.md).
-
-### Project Live URI:  [Live Demo](https://mian-ali.github.io/GymWebsite/)
+### Project Live URI:  [Live Demo]((https://kinetic-armour.vercel.app/))
 
 ## ScreenShoot
 
@@ -81,3 +77,21 @@ This gym website is available under the [MIT License](https://github.com/mian-al
 
 ![9](https://github.com/mian-ali/GymWebsite/assets/69896600/8c6854fe-03fb-4b9a-9987-9d7e95d36647)
 
+---
+
+## 👨‍💻 Developer
+
+**Kanhaiya Pathak**  
+B.Tech CSE Student | AI & ML Enthusiast | Full-Stack Developer
+
+📧 Email: shantanupathak811@gmail.com
+🔗 GitHub: https://github.com/kpathak-ds  
+🌐 Portfolio: (https://kinetic-armour.vercel.app/)
+
+---
+
+### 💪 Kinetic Armour
+
+*"Strength is not just built in the gym; it is forged through discipline, consistency, and determination."*
+
+© 2026 Kinetic Armour. All Rights Reserved.
