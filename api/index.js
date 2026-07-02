@@ -1,3 +1,11 @@
+// Suppress Node.js experimental warnings
+process.on('warning', (warning) => {
+  if (warning.name === 'ExperimentalWarning') {
+    return;
+  }
+  console.warn(warning.stack);
+});
+
 require('dotenv').config();
 const express = require('express');
 const { DatabaseSync } = require('node:sqlite');
