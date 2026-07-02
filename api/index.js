@@ -1,10 +1,14 @@
-// Suppress Node.js experimental warnings
-process.on('warning', (warning) => {
-  if (warning.name === 'ExperimentalWarning') {
+// Suppress Node.js experimental warnings for SQLite
+const originalEmitWarning = process.emitWarning;
+process.emitWarning = function (warning, ...args) {
+  if (typeof warning === 'string' && warning.includes('SQLite')) {
     return;
   }
-  console.warn(warning.stack);
-});
+  if (warning instanceof Error && warning.message && warning.message.includes('SQLite')) {
+    return;
+  }
+  originalEmitWarning.call(process, warning, ...args);
+};
 
 require('dotenv').config();
 const express = require('express');
